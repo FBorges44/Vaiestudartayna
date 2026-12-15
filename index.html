@@ -152,7 +152,7 @@ details summary{cursor:pointer;font-weight:600;padding:8px 0}
 </style>
 <section class="view" id="v-materias">
   <div class="hd"><div><h2>Matérias e pesos</h2><small>Peso 5 = essencial · 4 alta · 3 média · 2 baixa · 1 complementar. Quanto maior, mais sessões no plano.</small></div>
-    <button class="gh" id="seed">Carregar grade sugerida de Fisioterapia</button></div>
+    <div class="row"><button id="seedEnare">Carregar edital ENARE (Fisioterapia)</button><button class="gh" id="seed">Grade sugerida da graduação</button></div></div>
   <form class="add card" id="addM">
     <input id="mNome" placeholder="Nova matéria (ex.: Cinesiologia)" aria-label="Nome da matéria" required>
     <select id="mPeso" aria-label="Peso"><option value="5">Peso 5 · essencial</option><option value="4">Peso 4 · alta</option><option value="3" selected>Peso 3 · média</option><option value="2">Peso 2 · baixa</option><option value="1">Peso 1 · complementar</option></select>
@@ -465,6 +465,137 @@ const GRADE=[
 ['Farmacologia',2,'Anti-inflamatórios e analgésicos|Relaxantes musculares|Interações com a reabilitação'],
 ['Ética e Deontologia',2,'Código de ética do COFFITO|Responsabilidade profissional'],
 ['Metodologia Científica',2,'Leitura de artigos|Normas ABNT|Prática baseada em evidências']];
+const ENARE=`# Conhecimentos Gerais - SUS e Políticas de Saúde [5]
+História das políticas de saúde e Reforma Sanitária [3]
+  - 8ª Conferência Nacional de Saúde e Constituição de 1988 [2]
+Lei 8.080/1990 (Lei Orgânica do SUS) [3]
+Lei 8.142/1990 e Decreto 7.508/2011 [3]
+  - Regiões de saúde e acesso [2]
+Redes de Atenção à Saúde (RAS) [3]
+  - Pontos de atenção e integração com a Vigilância [2]
+PNAB e Estratégia Saúde da Família (eMulti) [3]
+  - Atributos da APS e longitudinalidade [2]
+Política Nacional de Humanização (PNH) [3]
+Educação Permanente em Saúde [2]
+Política Nacional de Vigilância em Saúde [3]
+Segurança do Paciente [3]
+  - Identificação segura do paciente [2]
+  - Gestão de incidentes e cultura de segurança [2]
+Inclusão de grupos vulnerabilizados [2]
+  - Política de Saúde Integral da População Negra [2]
+  - População em situação de rua [1]
+Bioética e NR 32 [2]
+  - Descarte de perfurocortantes [1]
+Trabalho em equipe e práticas colaborativas [2]
+
+# Traumato-ortopedia e Musculoesquelética [5]
+Avaliação musculoesquelética [3]
+  - Goniometria [2]
+  - Testes de força muscular [2]
+Afecções de ombro e cotovelo [3]
+  - Manguito rotador [3]
+  - Epicondilalgias [2]
+Afecções e testes especiais da coluna vertebral [3]
+Afecções e testes especiais do quadril [3]
+Afecções e testes especiais de joelho, tornozelo e pé [3]
+Fraturas e consolidação óssea [2]
+  - Complicações vasculares [2]
+Pós-operatório de artroplastias e cirurgias ortopédicas [3]
+Reumatologia e dor crônica [2]
+  - Osteoartrite e Artrite Reumatoide [2]
+  - Espondilite Anquilosante [1]
+  - Fibromialgia e dor crônica [2]
+Cinesioterapia [2]
+  - Tipos de contração e alongamento [2]
+  - Propriocepção [2]
+  - Cadeia cinética aberta e fechada [2]
+
+# Cardiorrespiratória e Terapia Intensiva [5]
+Fisiologia respiratória e mecânica pulmonar [3]
+Avaliação do paciente crítico e não crítico [2]
+Gasometria arterial [3]
+Exames de imagem do tórax (radiografia e tomografia) [2]
+Oxigenoterapia e cateter nasal de alto fluxo [2]
+Terapias de higiene brônquica e expansão pulmonar [2]
+Ventilação Mecânica Não Invasiva (VNI) [3]
+Ventilação Mecânica Invasiva [3]
+  - Modos VCV, PCV e PSV [3]
+  - Ajustes iniciais [3]
+Monitorização ventilatória, curvas e assincronias [3]
+Desmame, Teste de Respiração Espontânea e extubação [3]
+SDRA e posição prona [3]
+Mobilização precoce em UTI [3]
+  - Fraqueza adquirida na UTI [2]
+  - Escalas MRC, IMS e Perme [2]
+Doenças respiratórias crônicas e espirometria [2]
+  - DPOC, Asma e Bronquiectasias [2]
+Reabilitação cardiovascular (fases I a IV) [2]
+  - IAM e insuficiência cardíaca [2]
+
+# Neurofuncional Adulto [4]
+Avaliação neurofuncional e CIF [3]
+Acidente Vascular Cerebral (AVC) [3]
+Traumatismo Raquimedular e escala ASIA [3]
+Doença de Parkinson e Esclerose Múltipla [2]
+Guillain-Barré, ELA e Miastenia Gravis [2]
+TCE, escala de Glasgow e neuroplasticidade [2]
+Ataxias, equilíbrio e reabilitação vestibular [2]
+Aprendizagem motora e imagética motora [2]
+Mielopatia por HTLV-1 e paraparesia espástica [1]
+Exames complementares em neurologia (TC, RM e laboratoriais) [1]
+
+# Saúde Coletiva, Trabalho e Funcionalidade [4]
+Políticas públicas aplicadas à Fisioterapia [3]
+  - Atenção Domiciliar [2]
+  - Rede de Cuidados à Pessoa com Deficiência [2]
+Fisioterapia na Atenção Primária [3]
+LER/DORT e ergonomia [2]
+Determinantes sociais e CIF na saúde pública [2]
+Implementação e avaliação de programas no serviço público [1]
+
+# Gerontologia [3]
+Síndrome da fragilidade e sarcopenia [3]
+Prevenção de quedas e testes funcionais (TUG) [3]
+Avaliação multidimensional da pessoa idosa [2]
+Demências [2]
+Violência contra a pessoa idosa [1]
+
+# Neurofuncional Pediátrica [2]
+Desenvolvimento motor típico e atípico [3]
+  - Reflexos primitivos e reações posturais [2]
+Paralisia Cerebral [2]
+Doenças neuromusculares (Distrofia de Duchenne) [2]
+TEA e habilidades motoras [1]
+
+# Oncologia e Cuidados Paliativos [2]
+Oncologia mamária e pós-operatório de mastectomia [3]
+  - Linfedema e drenagem linfática manual [3]
+Cuidados paliativos [2]
+Demais afecções oncológicas [1]
+
+# Ética e Prática Profissional [2]
+Código de Ética - Resolução COFFITO 424/2013 [3]
+  - Sigilo e uso de imagens de pacientes [2]
+Prática Baseada em Evidências [2]
+Comunicação em equipe [1]
+
+# Saúde da Mulher [1]
+Gestação e puerpério [2]
+Disfunções do assoalho pélvico [2]
+
+# Eletrotermofototerapia [1]
+TENS, FES e Corrente Russa [2]
+  - Eletroestimulação neuromuscular na UTI [2]
+Ultrassom, laser e termoterapia [1]
+
+# Simulados e Questões FGV [4]
+Simulado semanal - 50 questões mistas FGV [2]
+Caderno de erros - refazer as questões erradas [3]
+Simulado geral - 80 questões mistas [2]
+Prova anterior completa do ENARE - 100 questões cronometradas [3]
+Simulado final em condições reais de prova [3]`;
+$('#seedEnare').addEventListener('click',()=>{let n=0,t=0;for(const g of parseOutline(ENARE)){let s=S.subs.find(x=>x.nome.toLowerCase()===g.nome.toLowerCase());if(s&&s.topicos.length)continue;if(!s)s=novaMat(g.nome,g.peso);else{s.peso=g.peso}s.topicos.push(...g.topicos);put('m_'+s.id,s);n++;t+=g.topicos.length}
+  renderMaterias();renderHead();toast(n?`Edital ENARE carregado: ${n} matérias e ${t} tópicos com pesos. Agora gere o plano em Rotina.`:'As matérias do ENARE já estão cadastradas.')});
 $('#seed').addEventListener('click',()=>{let n=0;for(const[nome,p,ts]of GRADE){if(S.subs.some(s=>s.nome.toLowerCase()===nome.toLowerCase()))continue;novaMat(nome,p,ts.split('|').map((t,i)=>({id:uid(),t,peso:i<2?3:2,done:false,subs:[]})));n++}
   renderMaterias();renderHead();toast(n?`${n} matérias sugeridas adicionadas. Ajuste pesos e tópicos à vontade.`:'A grade sugerida já está cadastrada.')});
 
@@ -472,6 +603,7 @@ $('#seed').addEventListener('click',()=>{let n=0;for(const[nome,p,ts]of GRADE){i
 const istat=m=>{$('#istat').textContent=m};
 function classify(L){const out=[];let haveTop=false;
   for(const x of L){let t=String(x.t||'').replace(/\s+/g,' ').trim();if(t.length<3)continue;let lvl=x.lvl;
+    if(/^#\s*\S/.test(t)){out.push('# '+t.replace(/^#+\s*/,''));haveTop=false;continue}
     const mSub=t.match(/^(\d+\.\d+(?:\.\d+)*)\.?\s+(.+)/),mTop=t.match(/^(\d{1,2})\s*[.)\-–]\s+(.+)/),mRom=t.match(/^([IVX]{1,5})\s*[.)\-–]\s+(.+)/),mBul=t.match(/^[•\-–▪●○◦*·]\s*(.+)/),mLet=t.match(/^[a-z]\)\s+(.+)/i),mUni=t.match(/^(unidade|módulo|modulo|capítulo|capitulo|aula|tema|eixo)\s+[\dIVX]+/i);
     if(/^(refer[eê]ncias|bibliografia|objetivos?|metodologia de ensino|avalia[cç][aã]o da disciplina|carga hor[aá]ria|ementa:?)$/i.test(t))continue;
     if(lvl==null){if(mSub){lvl=1;t=mSub[2]}else if(mUni)lvl=0;else if(mTop||mRom){lvl=0;t=(mTop||mRom)[2]}else if(mBul||mLet){lvl=1;t=(mBul||mLet)[1]}else if(x.big)lvl=0;else continue}
@@ -505,7 +637,7 @@ async function lerArquivo(f){const ext=f.name.split('.').pop().toLowerCase();
   const buf=await f.arrayBuffer();
   if(ext==='docx'){istat('Lendo o DOCX…');await load(LIB.mam);const r=await window.mammoth.convertToHtml({arrayBuffer:buf});return fromHtml(r.value)}
   if(ext==='pdf')return fromPdf(buf);
-  const txt=new TextDecoder().decode(buf);raw=txt;return classify(txt.split(/\r?\n/).map(t=>({t})))}
+  const txt=new TextDecoder().decode(buf);raw=txt;if(/^#\s*\S/m.test(txt))return txt.replace(/\r/g,'').trim();return classify(txt.split(/\r?\n/).map(t=>({t})))}
 async function receber(f){if(!f)return;istat(`Abrindo ${f.name}…`);
   try{const o=await lerArquivo(f);const nome=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
     if(!o.trim()){istat('Não encontrei tópicos com numeração ou títulos. Use “Organizar com IA” ou escreva os tópicos no campo.');$('#out').value=raw.slice(0,6000)}

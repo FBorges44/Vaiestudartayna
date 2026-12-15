@@ -11,6 +11,10 @@ Sistema de organização de estudos de Fisioterapia em HTML, CSS e JavaScript (u
 - **Visões:** Hoje, Semana, Matérias e pesos, Importar, Rotina.
 - **Exportação:** plano em PDF e backup em JSON.
 
+## Plano ENARE Fisioterapia
+
+Na pasta `enare/` está o cronograma de 8 semanas reorganizado por matéria, com pesos baseados na prova do ENARE 2026/2027 (FGV: 20 questões gerais + 80 específicas). Para usar: botão **Carregar edital ENARE (Fisioterapia)** na aba Matérias, ou envie `ENARE-Fisioterapia-taynavaiestudar.pdf` (ou o `.txt`) na aba Importar.
+
 ## Como usar
 
 Abra o `index.html` no navegador ou ative o GitHub Pages (Settings → Pages → branch `main`).
