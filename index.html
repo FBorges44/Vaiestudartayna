@@ -1,4 +1,604 @@
-git add index.html
-git status
-git commit -m "first commit"
-git push -u origin main
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>taynavaiestudar</title>
+<meta name="claude:search" content="Organizador de estudos de Fisioterapia com dois modos de rotina: férias e aulas integrais. A pessoa cadastra matérias com pesos de importância, importa ementas em PDF ou DOCX que viram tópicos e subtópicos, e o sistema distribui tudo em sessões diárias com revisões espaçadas. Faixa coral no topo com progresso, agenda do dia, visão semanal, matérias e configuração de horários. Também chamado de planner, cronograma ou agenda de estudos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7f4,#17141a);--card:light-dark(#fff,#221e26);--ink:light-dark(#1f2433,#f1ece8);--mut:light-dark(#686571,#a9a2ab);--line:light-dark(#ebe2db,#383140);--band:light-dark(#ec6550,#a63f2f);--btn:light-dark(#1f2433,#f1ece8);--btnink:light-dark(#fff,#17141a);--acc:#ffd23f;--ok:light-dark(#23875a,#5cc995)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,4vw,34px);font-weight:800}h3{font-size:19px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--btn);color:var(--btnink);cursor:pointer}
+button.gh{background:transparent;color:inherit;border:1.5px solid var(--line)}button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 11px;min-height:44px;max-width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+small,.mut{color:var(--mut)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff;padding-top:26px}
+.top{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
+header h1{font-size:clamp(36px,6.5vw,52px);font-weight:800;letter-spacing:-.02em}
+.tag{opacity:.92;margin-top:6px}
+.modo{display:flex;background:rgba(0,0,0,.2);border-radius:999px;padding:4px}
+.modo button{background:transparent;color:#fff;border-radius:999px;min-height:44px}
+.modo button[aria-pressed=true]{background:#fff;color:#1f2433}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:26px 0 14px}
+.stats b{display:block;font:800 clamp(34px,5vw,44px)/1 Archivo,sans-serif}
+.stats span{opacity:.9;font-size:15px}
+.big{height:12px;border-radius:99px;background:rgba(0,0,0,.2);overflow:hidden;margin-bottom:18px}
+.big i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .5s}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:600;white-space:nowrap;flex:none}
+nav a.on{background:var(--bg);color:var(--ink)}
+#sync{font-size:13px;opacity:.85}
+</style>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>taynavaiestudar</h1>
+        <div class="tag">Fisioterapia · rotina de estudos com pesos e revisões <span id="sync">· carregando…</span></div>
+      </div>
+      <div class="modo" role="group" aria-label="Modo da rotina">
+        <button data-modo="ferias" aria-pressed="true">Férias</button>
+        <button data-modo="integral" aria-pressed="false">Aulas integrais</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div><b id="stProg">0%</b><span>do conteúdo concluído (ponderado por peso)</span></div>
+      <div><b id="stHoje">0/0</b><span>sessões de hoje</span></div>
+      <div><b id="stDias">–</b><span id="stDiasL">dias restantes no período</span></div>
+      <div><b id="stTop">0</b><span>tópicos cadastrados</span></div>
+    </div>
+    <div class="big"><i id="bigBar" style="width:0"></i></div>
+    <nav>
+      <a href="#hoje" data-v="hoje">Hoje</a>
+      <a href="#semana" data-v="semana">Semana</a>
+      <a href="#materias" data-v="materias">Matérias e pesos</a>
+      <a href="#importar" data-v="importar">Importar PDF / DOCX</a>
+      <a href="#rotina" data-v="rotina">Rotina</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+main{padding:26px 0 60px}
+.view{display:none}.view.on{display:block}
+.hd{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+.g2{display:grid;gap:22px}
+@media(min-width:900px){.g2{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr)}}
+.list{display:grid;gap:10px}
+.it{display:grid;grid-template-columns:28px 104px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:7px solid var(--c,#999);border-radius:14px;padding:14px 16px;cursor:pointer}
+.it input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--c)}
+.it .tm{font:600 15px Archivo,sans-serif;color:var(--mut)}
+.it b{display:block;font-size:17px}.it .lb{color:var(--mut);font-size:15px}
+.it.ok{opacity:.55}.it.ok b{text-decoration:line-through}
+.it ul{margin:4px 0 0;padding-left:18px;font-size:15px;color:var(--mut)}
+.rev{--c:#e0b100;background:light-dark(#fff9e0,#2b2616)}
+.pp{color:var(--c);letter-spacing:1px;font-size:13px;white-space:nowrap}
+@media(max-width:600px){.it{grid-template-columns:26px minmax(0,1fr)}.it .tm{grid-column:2}.it .pp{grid-column:2}}
+.alert{background:light-dark(#fff1ee,#3a211d);border:1px solid var(--band);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.empty{text-align:center;padding:40px 18px}
+.steps{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:20px 0;text-align:left}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.steps b{display:block;font:800 26px Archivo,sans-serif;color:var(--band)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:4px 10px;align-items:center;margin-top:12px;font-size:15px}
+.pr .bar{grid-column:1/3}
+.bar{height:9px;background:var(--line);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--c,var(--band));border-radius:99px}
+</style>
+<main class="wrap">
+
+<section class="view" id="v-hoje">
+  <div class="hd"><div><small id="hojeData"></small><h2 id="hojeTit">Hoje</h2></div>
+    <div class="row"><button class="gh" id="btnRe">Reorganizar plano</button><button class="gh" id="btnPdf1">Baixar plano em PDF</button></div></div>
+  <div class="g2">
+    <div><div id="hojeAlert"></div><div class="list" id="hojeList"></div></div>
+    <aside class="card"><h3>Distribuição pelo peso</h3><small>Fatia das sessões planejadas de cada matéria neste período.</small><div id="dist"></div></aside>
+  </div>
+</section>
+
+<style>
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+@media(max-width:1000px){.wk{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+.dia{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;min-height:130px}
+.dia.hj{box-shadow:inset 0 0 0 2px var(--band)}
+.dia h3{font-size:15px}.dia small{display:block}
+.ch{display:grid;grid-template-columns:16px minmax(0,1fr);gap:6px;font-size:13px;line-height:1.35;padding:7px;border-radius:8px;background:color-mix(in srgb,var(--c) 15%,transparent);margin-top:6px;cursor:pointer}
+.ch input{min-height:0;width:16px;height:16px;margin:0;accent-color:var(--c)}
+.ch.ok{opacity:.5;text-decoration:line-through}
+</style>
+<section class="view" id="v-semana">
+  <div class="hd"><div><small id="wkModo"></small><h2 id="wkTit">Semana</h2></div>
+    <div class="row"><button class="gh" id="wkPrev" aria-label="Semana anterior">←</button><button class="gh" id="wkNow">Esta semana</button><button class="gh" id="wkNext" aria-label="Próxima semana">→</button><button class="gh" id="btnPdf2">PDF</button></div></div>
+  <div class="wk" id="wk"></div>
+</section>
+
+<style>
+.add{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) auto auto;margin-bottom:16px}
+@media(max-width:600px){.add{grid-template-columns:minmax(0,1fr)}}
+.mats{display:grid;gap:14px}
+.mat{background:var(--card);border:1px solid var(--line);border-top:7px solid var(--c);border-radius:16px;padding:16px}
+.mh{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
+.mh input[type=color]{width:44px;padding:3px}
+.mh .nm{font:700 19px Archivo,sans-serif;border-color:transparent;background:transparent}
+.mh .nm:hover,.mh .nm:focus{border-color:var(--line)}
+.pesos{display:flex;gap:4px}
+.pesos button{min-height:36px;width:36px;padding:0;background:var(--line);color:var(--ink)}
+.pesos button.on{background:var(--c);color:#fff}
+.mt{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 0 8px;font-size:15px}
+.mt label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.mt input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--c)}
+details summary{cursor:pointer;font-weight:600;padding:8px 0}
+.tp{display:grid;grid-template-columns:24px minmax(0,1fr) 92px auto auto;gap:8px;align-items:center;margin:6px 0}
+.tp.sub{margin-left:28px}
+.tp input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--c)}
+.tp input[type=text]{min-height:38px}
+.tp select{min-height:38px;padding:4px 6px;font-size:14px}
+@media(max-width:600px){.tp{grid-template-columns:24px minmax(0,1fr) 80px}.tp .x,.tp .as{grid-column:2}.tp.sub{margin-left:14px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mut);margin-bottom:14px}
+</style>
+<section class="view" id="v-materias">
+  <div class="hd"><div><h2>Matérias e pesos</h2><small>Peso 5 = essencial · 4 alta · 3 média · 2 baixa · 1 complementar. Quanto maior, mais sessões no plano.</small></div>
+    <button class="gh" id="seed">Carregar grade sugerida de Fisioterapia</button></div>
+  <form class="add card" id="addM">
+    <input id="mNome" placeholder="Nova matéria (ex.: Cinesiologia)" aria-label="Nome da matéria" required>
+    <select id="mPeso" aria-label="Peso"><option value="5">Peso 5 · essencial</option><option value="4">Peso 4 · alta</option><option value="3" selected>Peso 3 · média</option><option value="2">Peso 2 · baixa</option><option value="1">Peso 1 · complementar</option></select>
+    <button>Adicionar matéria</button>
+  </form>
+  <div class="legend"><span>Tópicos: peso 3 = muito cobrado (2 sessões) · 2 = normal · 1 = leitura rápida</span><span>“Cursando” = matéria do semestre atual, ganha prioridade dobrada no modo Aulas integrais</span></div>
+  <div class="mats" id="mats"></div>
+</section>
+
+<style>
+.drop{display:grid;place-items:center;gap:8px;text-align:center;border:2.5px dashed var(--band);border-radius:18px;padding:34px 18px;background:light-dark(#fff3f0,#2a1c1b);cursor:pointer}
+.drop.over{background:light-dark(#ffe4dd,#3a2220)}
+.drop b{font:800 22px Archivo,sans-serif}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.ig{display:grid;gap:18px;margin-top:18px}
+@media(min-width:900px){.ig{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+#out{width:100%;min-height:380px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.ig aside{display:grid;gap:12px;align-content:start}
+.ig aside label{display:grid;gap:4px;font-weight:600;font-size:15px}
+#istat{min-height:24px;font-weight:600}
+pre.fmt{background:var(--bg);border-radius:10px;padding:10px;font-size:13px;margin:0;overflow-x:auto}
+</style>
+<section class="view" id="v-importar">
+  <div class="hd"><div><h2>Importar ementa, plano de ensino ou apostila</h2><small>PDF com texto, DOCX ou TXT. O sistema separa tópicos e subtópicos; você revisa antes de importar.</small></div></div>
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept=".pdf,.docx,.doc,.txt,.md">
+    <b>Arraste o arquivo aqui ou toque para escolher</b>
+    <span class="mut">.pdf · .docx · .txt — vários arquivos, um de cada vez</span>
+  </label>
+  <p id="istat"></p>
+  <div class="ig">
+    <div><textarea id="out" spellcheck="false" aria-label="Tópicos extraídos" placeholder="# Cinesiologia [5]
+Planos e eixos do movimento [3]
+  - Planos sagital, frontal e transverso
+  - Eixos de rotação
+Alavancas e torque [2]
+  - Tipos de alavancas"></textarea></div>
+    <aside class="card">
+      <h3>Revise e importe</h3>
+      <pre class="fmt"># Matéria [peso 1–5]
+Tópico [peso 1–3]
+  - Subtópico [peso 1–3]</pre>
+      <small>Linhas com “#” criam ou completam matérias. Sem “#”, os tópicos vão para o destino abaixo. Pesos entre colchetes são opcionais.</small>
+      <button id="ia" hidden>Organizar e dar pesos com IA</button>
+      <label>Destino dos tópicos sem “#”
+        <select id="dest"></select></label>
+      <div id="novoBox" class="row">
+        <input id="novoNome" placeholder="Nome da nova matéria" aria-label="Nome da nova matéria">
+        <select id="novoPeso" aria-label="Peso da nova matéria"><option value="5">Peso 5</option><option value="4">Peso 4</option><option value="3" selected>Peso 3</option><option value="2">Peso 2</option><option value="1">Peso 1</option></select>
+      </div>
+      <button id="imp">Importar para o sistema</button>
+      <button class="gh" id="limpar">Limpar</button>
+    </aside>
+  </div>
+</section>
+
+<style>
+.pers{display:grid;gap:18px}
+@media(min-width:900px){.pers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.per{border-top:7px solid var(--band)}.per.int{border-top-color:#2b7de9}
+.per.atv{box-shadow:0 0 0 2px var(--band)}.per.int.atv{box-shadow:0 0 0 2px #2b7de9}
+.dts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.dts label,.cfgs label{display:grid;gap:4px;font-size:14px;font-weight:600}
+.dd{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:center;margin:6px 0;font-weight:600;font-size:15px}
+.cfgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
+.cfgs .ck{display:flex;align-items:center;gap:8px}.cfgs .ck input{min-height:0;width:22px;height:22px}
+#restore{width:100%;min-height:90px;margin-top:10px;font-size:14px}
+</style>
+<section class="view" id="v-rotina">
+  <div class="hd"><div><h2>Rotina</h2><small>Horários livres para estudar em cada modo. Use vírgula para mais de um bloco: 08:00-11:30, 14:00-17:00. Deixe vazio o dia de folga.</small></div></div>
+  <div class="pers" id="pers"></div>
+  <div class="card cfgs">
+    <label>Duração da sessão (min)<input type="number" id="cSes" min="15" max="180" step="5"></label>
+    <label>Pausa entre sessões (min)<input type="number" id="cPau" min="0" max="60" step="5"></label>
+    <label class="ck"><input type="checkbox" id="cRev"> Revisões espaçadas (1, 7 e 30 dias)</label>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h3>Backup</h3>
+    <small>Os dados ficam salvos na sua conta. Guarde uma cópia de vez em quando.</small>
+    <div class="row" style="margin-top:10px"><button class="gh" id="bkDl">Baixar backup (.json)</button><button class="gh" id="bkCp">Copiar backup</button><button class="gh" id="bkRs">Restaurar do texto colado</button></div>
+    <textarea id="restore" placeholder="Cole aqui um backup para restaurar" aria-label="Backup para restaurar"></textarea>
+  </div>
+</section>
+</main>
+
+<style>
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btnink);padding:12px 18px;border-radius:12px;font-weight:600;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
+#toast.on{opacity:1}
+</style>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const hm=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const today=()=>ymd(new Date());
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v|0||a));
+const okCor=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#888888';
+const longa=s=>pd(s).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+const curta=s=>pd(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const CORES=['#ec6550','#2b7de9','#f0a020','#8a5cd6','#169c82','#e0457b','#4f6b8a','#c0782f','#3fa34d','#c43d24','#4d97a8','#9b6b4f','#6a7bd8','#b8860b'];
+const PESO=['','complementar','baixa','média','alta','essencial'];
+const MODO={ferias:'Férias',integral:'Aulas integrais'};
+const LIB={pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',pdfw:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',mam:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'};
+const loaded={};
+const load=u=>loaded[u]||(loaded[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete loaded[u];no('Não consegui carregar o leitor de arquivos.')};document.head.appendChild(s)}));
+const cap=n=>{try{return typeof claude!=='undefined'&&claude.use?claude.use(n).catch(()=>null):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+
+let tt;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)};
+const setSync=m=>{$('#sync').textContent='· '+m};
+
+/* ---------- estado ---------- */
+function defCfg(){const t=today();const f='08:00-11:30, 14:00-17:00';
+  return{modo:'ferias',sessao:50,pausa:10,rev:true,per:{
+    ferias:{ini:t,fim:add(t,50),dias:['',f,f,f,f,f,'08:00-11:00']},
+    integral:{ini:add(t,51),fim:add(t,170),dias:['15:00-17:00','19:00-21:30','19:00-21:30','19:00-21:30','19:00-21:30','19:00-21:00','08:00-12:00, 14:00-16:00']}}}}
+function fixCfg(c){const d=defCfg();c={...d,...c};c.per={...d.per,...(c.per||{})};for(const k of['ferias','integral']){c.per[k]={...d.per[k],...c.per[k]};if(!Array.isArray(c.per[k].dias)||c.per[k].dias.length!==7)c.per[k].dias=d.per[k].dias}if(!MODO[c.modo])c.modo='ferias';return c}
+const S={cfg:defCfg(),subs:[],plans:{ferias:null,integral:null}};
+let wkOff=0;const openS=new Set();let raw='';
+
+const lsGet=k=>{try{const v=localStorage.getItem('tve:'+k);return v?JSON.parse(v):null}catch(e){return null}};
+const lsSet=(k,v)=>{try{v==null?localStorage.removeItem('tve:'+k):localStorage.setItem('tve:'+k,JSON.stringify(v))}catch(e){}};
+function loadLocal(){const c=lsGet('cfg');if(c)S.cfg=fixCfg(c);S.subs=(lsGet('ids')||[]).map(id=>lsGet('m_'+id)).filter(Boolean);S.plans.ferias=lsGet('plan_ferias');S.plans.integral=lsGet('plan_integral')}
+
+let db=null,base='';const pend={},busy={},tm={};
+async function flush(k){if(busy[k]||!(k in pend)||!db)return;busy[k]=1;const v=pend[k];delete pend[k];setSync('salvando…');
+  try{const ref=db.doc(base+'/'+k);if(v===null)await ref.delete();else await ref.set(JSON.parse(JSON.stringify({...v,_k:k})));setSync('salvo na sua conta')}catch(e){setSync('erro ao salvar na nuvem · cópia neste navegador')}
+  busy[k]=0;flush(k)}
+function put(k,v){lsSet(k,v);if(db){pend[k]=v;flush(k)}}
+const later=(k,fn)=>{clearTimeout(tm[k]);tm[k]=setTimeout(fn,350)};
+const saveIds=()=>lsSet('ids',S.subs.map(s=>s.id));
+const saveSub=s=>later('m_'+s.id,()=>put('m_'+s.id,s));
+const saveCfg=()=>later('cfg',()=>put('cfg',S.cfg));
+const savePlan=m=>put('plan_'+m,S.plans[m]);
+function saveAll(){saveIds();put('cfg',S.cfg);S.subs.forEach(s=>put('m_'+s.id,s));['ferias','integral'].forEach(m=>{if(S.plans[m])put('plan_'+m,S.plans[m])})}
+
+/* ---------- conteúdo ---------- */
+function leaves(s){const o=[];for(const t of s.topicos||[]){if(t.subs&&t.subs.length)for(const u of t.subs)o.push({s,n:u,label:t.t+' › '+u.t,w:u.peso||2});else o.push({s,n:t,label:t.t,w:t.peso||2})}return o}
+function idx(){const m={};for(const s of S.subs)for(const l of leaves(s))m[l.n.id]=l;return m}
+const need=w=>w>=3?2:1;
+function prog(s){let a=0,b=0;for(const l of leaves(s)){b+=l.w;if(l.n.done)a+=l.w}return b?a/b:0}
+function progAll(){let a=0,b=0;for(const s of S.subs)for(const l of leaves(s)){const w=l.w*s.peso;b+=w;if(l.n.done)a+=w}return b?a/b:0}
+const pips=(p,max=5)=>'●'.repeat(p||0)+'○'.repeat(max-(p||0));
+function novaMat(nome,peso,topicos=[]){const s={id:uid(),nome,peso:clamp(peso,1,5),cor:CORES[S.subs.length%CORES.length],cursando:false,topicos};S.subs.push(s);saveIds();put('m_'+s.id,s);return s}
+const sortSubs=()=>S.subs.slice().sort((a,b)=>b.peso-a.peso||a.nome.localeCompare(b.nome));
+
+/* ---------- plano ---------- */
+function blocos(str){const o=[];for(const p of String(str||'').split(/[,;]/)){const m=p.match(/(\d{1,2})(?:[:h](\d{2}))?\s*(?:-|–|a|até)\s*(\d{1,2})(?:[:h](\d{2}))?/i);if(m){const a=+m[1]*60+(+m[2]||0),b=+m[3]*60+(+m[4]||0);if(b>a)o.push([a,b])}}return o.sort((x,y)=>x[0]-y[0])}
+function gerar(mode){
+  const t=today(),c=S.cfg,p=c.per[mode];
+  const keep=(S.plans[mode]?.itens||[]).filter(i=>i.x||i.d<t);
+  const cnt={},rdone=new Set();
+  keep.forEach(i=>{if(i.k==='s'&&i.x)cnt[i.l]=(cnt[i.l]||0)+1;if(i.k==='r'&&i.x)(i.ls||[]).forEach(x=>rdone.add(x))});
+  const occ=new Set(keep.filter(i=>i.d>=t).map(i=>i.d+'|'+i.h));
+  let rev=[];const Q=[];
+  const addRev=(id,d)=>{if(!c.rev)return;[1,7,30].forEach((n,k)=>{const key=id+':'+k;if(!rdone.has(key))rev.push({key,due:add(d,n)})})};
+  for(const s of S.subs){const pr=Math.pow(s.peso,1.5)*(mode==='integral'?(s.cursando?2:.5):1);const q=[];
+    for(const l of leaves(s)){if(l.n.done){if(l.n.doneAt)addRev(l.n.id,l.n.doneAt);continue}
+      const r=Math.max(1,need(l.w)-(cnt[l.n.id]||0));for(let k=0;k<r;k++)q.push({id:l.n.id,last:k===r-1})}
+    if(q.length)Q.push({s,pr,q,pass:0})}
+  const out=[],L=clamp(c.sessao,15,180),B=Math.max(0,+c.pausa||0);
+  const revItem=(d,m,list)=>{rev=rev.filter(r=>!list.includes(r));out.push({d,h:hm(m),f:hm(m+L),k:'r',ls:list.map(r=>r.key),x:false})};
+  let d=p.ini>t?p.ini:t,g=0,last=null;
+  while(d<=p.fim&&g++<400){
+    const sl=[];for(const[a,b]of blocos(p.dias[pd(d).getDay()]))for(let m=a;m+L<=b;m+=L+B)if(!occ.has(d+'|'+hm(m)))sl.push(m);
+    if(sl.length){
+      const due=rev.filter(r=>r.due<=d).sort((a,b)=>a.due<b.due?-1:1);let i0=0;
+      if(due.length&&(sl.length>=2||due.length>=4)){revItem(d,sl[0],due.slice(0,6));i0=1}
+      for(let i=i0;i<sl.length;i++){
+        const act=Q.filter(x=>x.q.length);
+        if(!act.length){const d2=rev.filter(r=>r.due<=d);if(!d2.length)break;revItem(d,sl[i],d2.slice(0,6));continue}
+        act.sort((a,b)=>a.pass-b.pass||b.pr-a.pr);
+        let gq=act[0];if(act.length>1&&gq.s.id===last)gq=act[1];
+        const it=gq.q.shift();gq.pass+=1/gq.pr;last=gq.s.id;
+        out.push({d,h:hm(sl[i]),f:hm(sl[i]+L),k:'s',m:gq.s.id,l:it.id,x:false});
+        if(it.last)addRev(it.id,d)}}
+    d=add(d,1)}
+  S.plans[mode]={em:Date.now(),itens:keep.concat(out).sort((a,b)=>(a.d+a.h<b.d+b.h?-1:a.d+a.h>b.d+b.h?1:0))};
+  savePlan(mode);
+  const sobra=Q.reduce((a,x)=>a+x.q.length,0);
+  toast(sobra?`Plano gerado com ${out.length} sessões. ${sobra} não couberam: amplie horários ou o período.`:`Plano gerado: ${out.length} sessões até ${curta(p.fim)}.`);
+}
+function marcar(i,v){const P=S.plans[S.cfg.modo];const it=P.itens[i];if(!it)return;it.x=v;
+  if(it.k==='s'){const m=idx()[it.l];if(m){const n=P.itens.filter(j=>j.k==='s'&&j.l===it.l&&j.x).length;const nd=n>=need(m.w);if(nd!==!!m.n.done){m.n.done=nd;m.n.doneAt=nd?it.d:null;saveSub(m.s)}}}
+  savePlan(S.cfg.modo);render()}
+
+/* ---------- render ---------- */
+function itemCard(x,i,M,mini){
+  if(x.k==='r'){const li=(x.ls||[]).map(k=>{const[id,st]=k.split(':');const m=M[id];return`<li>${m?esc(m.s.nome)+' — '+esc(m.label):'tópico removido'} <small>(${['D+1','D+7','D+30'][st]||''})</small></li>`}).join('');
+    if(mini)return`<label class="ch ${x.x?'ok':''}" style="--c:#e0b100"><input type="checkbox" data-i="${i}" ${x.x?'checked':''}><span><b>${x.h}</b> Revisão (${(x.ls||[]).length})</span></label>`;
+    return`<label class="it rev ${x.x?'ok':''}"><input type="checkbox" data-i="${i}" ${x.x?'checked':''}><span class="tm">${x.h}–${x.f}</span><div><b>Revisão espaçada</b><ul>${li}</ul></div><span></span></label>`}
+  const m=M[x.l],s=m?m.s:S.subs.find(z=>z.id===x.m);const c=okCor(s?.cor);
+  if(mini)return`<label class="ch ${x.x?'ok':''}" style="--c:${c}"><input type="checkbox" data-i="${i}" ${x.x?'checked':''}><span><b>${x.h}</b> ${esc(s?s.nome:'Matéria removida')}<br><span class="mut">${m?esc(m.label):''}</span></span></label>`;
+  return`<label class="it ${x.x?'ok':''}" style="--c:${c}"><input type="checkbox" data-i="${i}" ${x.x?'checked':''}><span class="tm">${x.h}–${x.f}</span><div><b>${esc(s?s.nome:'Matéria removida')}</b><span class="lb">${m?esc(m.label):'tópico removido'}${m&&m.w>=3?' · tópico de peso alto':''}</span></div><span class="pp" title="peso ${s?.peso||0}">${pips(s?.peso)}</span></label>`}
+
+function renderHead(){
+  const c=S.cfg,p=c.per[c.modo],t=today(),P=S.plans[c.modo];
+  $$('.modo button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.modo===c.modo));
+  const pa=Math.round(progAll()*100);$('#stProg').textContent=pa+'%';$('#bigBar').style.width=pa+'%';
+  const hj=(P?.itens||[]).filter(i=>i.d===t);$('#stHoje').textContent=hj.filter(i=>i.x).length+'/'+hj.length;
+  const dd=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+  if(t<p.ini){$('#stDias').textContent=dd(t,p.ini);$('#stDiasL').textContent=`dias até começar o modo ${MODO[c.modo]}`}
+  else{$('#stDias').textContent=Math.max(0,dd(t,p.fim)+1);$('#stDiasL').textContent=`dias restantes em ${MODO[c.modo]}`}
+  $('#stTop').textContent=S.subs.reduce((a,s)=>a+leaves(s).length,0)}
+
+function renderHoje(){
+  const c=S.cfg,t=today(),P=S.plans[c.modo],M=idx();
+  $('#hojeData').textContent=longa(t)+' · modo '+MODO[c.modo];
+  const al=$('#hojeAlert'),ls=$('#hojeList');al.innerHTML='';
+  if(!S.subs.length){$('#hojeTit').textContent='Vamos começar';
+    ls.innerHTML=`<div class="card empty"><h3>Três passos e a rotina se monta sozinha</h3><div class="steps"><div><b>1</b>Cadastre as matérias e dê peso a cada uma, ou carregue a grade sugerida.</div><div><b>2</b>Importe ementas e apostilas em PDF ou DOCX para virar tópicos e subtópicos.</div><div><b>3</b>Ajuste os horários de Férias e Aulas integrais e gere o plano.</div></div><div class="row" style="justify-content:center"><button data-go="materias">Cadastrar matérias</button><button class="gh" data-go="importar">Importar arquivo</button></div></div>`;renderDist();return}
+  if(!P||!P.itens.length){$('#hojeTit').textContent='Sem plano ainda';
+    ls.innerHTML=`<div class="card empty"><h3>Nenhum plano para ${MODO[c.modo]}</h3><p class="mut">Período: ${curta(c.per[c.modo].ini)} a ${curta(c.per[c.modo].fim)}. Confira os horários em Rotina e gere.</p><button id="gerarJa">Gerar plano de ${MODO[c.modo]}</button></div>`;renderDist();return}
+  const late=P.itens.filter(i=>i.d<t&&!i.x&&i.k==='s').length;
+  if(late)al.innerHTML=`<div class="alert row" style="justify-content:space-between"><span><b>${late} ${late>1?'sessões atrasadas':'sessão atrasada'}.</b> Reorganize para redistribuir sem perder o que já fez.</span><button class="sm" id="reAl">Reorganizar</button></div>`;
+  const hj=P.itens.map((x,i)=>[x,i]).filter(([x])=>x.d===t);
+  if(hj.length){const f=hj.filter(([x])=>x.x).length;$('#hojeTit').textContent=f===hj.length?'Dia concluído. Mandou bem!':`${hj.length-f} ${hj.length-f>1?'sessões':'sessão'} pela frente`;ls.innerHTML=hj.map(([x,i])=>itemCard(x,i,M)).join('')}
+  else{const nx=P.itens.find(x=>x.d>t);$('#hojeTit').textContent='Hoje está livre';ls.innerHTML=`<div class="card"><p>Sem sessões hoje neste modo.${nx?` A próxima é ${longa(nx.d)}, às ${nx.h}.`:''}</p></div>`+(nx?P.itens.map((x,i)=>[x,i]).filter(([x])=>x.d===nx.d).map(([x,i])=>itemCard(x,i,M)).join(''):'')}
+  renderDist()}
+
+function renderDist(){const P=S.plans[S.cfg.modo];const n={};let tot=0;(P?.itens||[]).forEach(i=>{if(i.k==='s'){n[i.m]=(n[i.m]||0)+1;tot++}});
+  const el=$('#dist');if(!S.subs.length){el.innerHTML='<p class="mut">Cadastre matérias para ver a distribuição.</p>';return}
+  el.innerHTML=sortSubs().map(s=>{const v=n[s.id]||0,pc=tot?Math.round(v/tot*100):0;return`<div class="pr" style="--c:${okCor(s.cor)}"><span><b>${esc(s.nome)}</b> <span class="pp">${pips(s.peso)}</span></span><span>${pc}%</span><div class="bar"><i style="width:${pc}%"></i></div></div>`}).join('')+(tot?`<p class="mut" style="margin-top:14px">${tot} sessões de estudo planejadas${S.cfg.modo==='integral'?' · matérias “cursando” têm prioridade dobrada':''}.</p>`:'')}
+
+function renderSemana(){const t=today(),P=S.plans[S.cfg.modo],M=idx();
+  const d0=pd(t);d0.setDate(d0.getDate()-((d0.getDay()+6)%7)+wkOff*7);const ini=ymd(d0);
+  $('#wkTit').textContent=`${curta(ini)} a ${curta(add(ini,6))}`;$('#wkModo').textContent='Modo '+MODO[S.cfg.modo];
+  const all=(P?.itens||[]).map((x,i)=>[x,i]);
+  $('#wk').innerHTML=[0,1,2,3,4,5,6].map(k=>{const d=add(ini,k);const its=all.filter(([x])=>x.d===d);
+    return`<div class="dia ${d===t?'hj':''}"><h3>${DIAS[pd(d).getDay()]} ${curta(d)}</h3><small>${its.length?its.filter(([x])=>x.x).length+'/'+its.length+' feitas':'livre'}</small>${its.map(([x,i])=>itemCard(x,i,M,1)).join('')}</div>`}).join('')}
+
+function renderMaterias(){const el=$('#mats');
+  if(!S.subs.length){el.innerHTML='<div class="card"><p class="mut">Nenhuma matéria ainda. Adicione acima, carregue a grade sugerida ou importe um arquivo.</p></div>';return}
+  const top=(s,t,sub,parent)=>`<div class="tp ${sub?'sub':''}" data-t="${parent?parent.id:t.id}" ${sub?`data-u="${t.id}"`:''}><input type="checkbox" data-f="done" ${t.done?'checked':''} aria-label="Concluído"><input type="text" data-f="t" value="${esc(t.t)}" aria-label="Título"><select data-f="peso" aria-label="Peso do tópico">${[3,2,1].map(v=>`<option value="${v}" ${(t.peso||2)==v?'selected':''}>peso ${v}</option>`).join('')}</select>${sub?'<span></span>':'<button class="gh sm as" data-a="sub" title="Adicionar subtópico">+ sub</button>'}<button class="gh sm x" data-a="rm" aria-label="Remover">×</button></div>`;
+  el.innerHTML=sortSubs().map(s=>{const L=leaves(s),f=L.filter(l=>l.n.done).length,pc=Math.round(prog(s)*100);
+    return`<article class="mat" data-s="${s.id}" style="--c:${okCor(s.cor)}">
+      <div class="mh"><input type="color" data-f="cor" value="${okCor(s.cor)}" aria-label="Cor"><input class="nm" type="text" data-f="nome" value="${esc(s.nome)}" aria-label="Nome da matéria"><button class="gh sm" data-a="del">Excluir</button></div>
+      <div class="mt"><span class="pesos" role="group" aria-label="Peso">${[1,2,3,4,5].map(v=>`<button data-peso="${v}" class="${v<=s.peso?'on':''}" aria-label="Peso ${v}">${v}</button>`).join('')}</span><b>${PESO[s.peso]}</b><label><input type="checkbox" data-f="cursando" ${s.cursando?'checked':''}> cursando neste semestre</label><span class="mut">${f}/${L.length} itens · ${pc}%</span></div>
+      <div class="bar"><i style="width:${pc}%"></i></div>
+      <details ${openS.has(s.id)?'open':''}><summary>Tópicos e subtópicos (${(s.topicos||[]).length})</summary>
+        ${(s.topicos||[]).map(t=>top(s,t,0)+(t.subs||[]).map(u=>top(s,u,1,t)).join('')).join('')}
+        <div class="row" style="margin-top:8px"><button class="gh sm" data-a="top">+ tópico</button></div>
+      </details></article>`}).join('')}
+
+function renderDest(){const v=$('#dest').value;$('#dest').innerHTML='<option value="__novo">Criar nova matéria</option>'+sortSubs().map(s=>`<option value="${s.id}">${esc(s.nome)}</option>`).join('');if([...$('#dest').options].some(o=>o.value===v))$('#dest').value=v;$('#novoBox').hidden=$('#dest').value!=='__novo'}
+
+function renderRotina(){const c=S.cfg;
+  $('#pers').innerHTML=['ferias','integral'].map(m=>{const p=c.per[m];return`<div class="card per ${m==='integral'?'int':''} ${c.modo===m?'atv':''}" data-m="${m}">
+    <div class="row" style="justify-content:space-between"><h3>${MODO[m]}</h3>${c.modo===m?'<small>modo ativo</small>':`<button class="gh sm" data-ativar="${m}">Ativar</button>`}</div>
+    <small>${m==='ferias'?'Mais horas livres: conteúdo novo, base e matérias pesadas.':'Aulas o dia todo: estudo à noite e no fim de semana, foco nas matérias que está cursando.'}</small>
+    <div class="dts"><label>Início<input type="date" data-p="ini" value="${p.ini}"></label><label>Fim<input type="date" data-p="fim" value="${p.fim}"></label></div>
+    ${[1,2,3,4,5,6,0].map(d=>`<div class="dd"><span>${DIAS[d]}</span><input type="text" data-dia="${d}" value="${esc(p.dias[d])}" placeholder="folga" aria-label="Horários de ${DIAS[d]}"></div>`).join('')}
+    <div class="row" style="margin-top:12px"><button data-gerar="${m}">${S.plans[m]?'Reorganizar':'Gerar'} plano de ${MODO[m]}</button>${S.plans[m]?`<small>${S.plans[m].itens.length} sessões no plano</small>`:''}</div></div>`}).join('');
+  $('#cSes').value=c.sessao;$('#cPau').value=c.pausa;$('#cRev').checked=!!c.rev}
+
+let view='hoje';
+function render(){renderHead();
+  $$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
+  if(view==='hoje')renderHoje();else if(view==='semana')renderSemana();else if(view==='materias')renderMaterias();else if(view==='rotina')renderRotina();else if(view==='importar')renderDest()}
+function route(){const h=location.hash.slice(1);view=['hoje','semana','materias','importar','rotina'].includes(h)?h:'hoje';render()}
+
+/* ---------- eventos gerais ---------- */
+$('.modo').addEventListener('click',e=>{const b=e.target.closest('[data-modo]');if(!b)return;S.cfg.modo=b.dataset.modo;saveCfg();render()});
+document.addEventListener('change',e=>{const i=e.target.dataset.i;if(i!==undefined&&e.target.type==='checkbox'&&e.target.closest('#v-hoje,#v-semana'))marcar(+i,e.target.checked)});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go;
+  if(e.target.id==='gerarJa'||e.target.id==='reAl'){gerar(S.cfg.modo);render()}});
+$('#btnRe').addEventListener('click',()=>{if(!S.subs.length)return toast('Cadastre matérias primeiro.');gerar(S.cfg.modo);render()});
+$('#wkPrev').addEventListener('click',()=>{wkOff--;renderSemana()});$('#wkNext').addEventListener('click',()=>{wkOff++;renderSemana()});$('#wkNow').addEventListener('click',()=>{wkOff=0;renderSemana()});
+
+/* ---------- matérias ---------- */
+$('#addM').addEventListener('submit',e=>{e.preventDefault();const n=$('#mNome').value.trim();if(!n)return;const s=novaMat(n,+$('#mPeso').value);openS.add(s.id);$('#mNome').value='';renderMaterias();renderHead();toast('Matéria adicionada.')});
+function nodeOf(el){const s=S.subs.find(x=>x.id===el.closest('[data-s]')?.dataset.s);if(!s)return{};const row=el.closest('[data-t]');if(!row)return{s};const t=s.topicos.find(x=>x.id===row.dataset.t);const u=row.dataset.u&&t?t.subs.find(x=>x.id===row.dataset.u):null;return{s,t,u,n:u||t}}
+$('#mats').addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS')return;const id=d.closest('[data-s]').dataset.s;d.open?openS.add(id):openS.delete(id)},true);
+$('#mats').addEventListener('change',e=>{const el=e.target,f=el.dataset.f;if(!f)return;const{s,t,u,n}=nodeOf(el);if(!s)return;
+  if(n){if(f==='done'){n.done=el.checked;n.doneAt=el.checked?today():null;if(!u&&t.subs&&t.subs.length)t.subs.forEach(x=>{x.done=el.checked;x.doneAt=n.doneAt})}else if(f==='t')n.t=el.value.trim()||n.t;else if(f==='peso')n.peso=+el.value;saveSub(s);if(f!=='t')renderMaterias();renderHead();return}
+  if(f==='nome'){s.nome=el.value.trim()||s.nome}else if(f==='cor'){s.cor=okCor(el.value);el.closest('.mat').style.setProperty('--c',s.cor)}else if(f==='cursando')s.cursando=el.checked;saveSub(s)});
+$('#mats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const{s,t,u}=nodeOf(b);if(!s)return;
+  if(b.dataset.peso){s.peso=+b.dataset.peso;saveSub(s);renderMaterias();return}
+  const a=b.dataset.a;
+  if(a==='del'){if(b.dataset.ok){S.subs=S.subs.filter(x=>x!==s);saveIds();put('m_'+s.id,null);['ferias','integral'].forEach(m=>{const P=S.plans[m];if(P){P.itens=P.itens.filter(i=>i.x||i.m!==s.id||i.k!=='s');savePlan(m)}});renderMaterias();renderHead();toast('Matéria excluída.')}
+    else{b.dataset.ok=1;b.textContent='Confirmar exclusão';setTimeout(()=>{if(b.isConnected){delete b.dataset.ok;b.textContent='Excluir'}},3500)}return}
+  if(a==='top'){s.topicos.push({id:uid(),t:'Novo tópico',peso:2,done:false,subs:[]});openS.add(s.id)}
+  else if(a==='sub'){t.subs=t.subs||[];t.subs.push({id:uid(),t:'Novo subtópico',peso:2,done:false})}
+  else if(a==='rm'){if(u)t.subs=t.subs.filter(x=>x!==u);else s.topicos=s.topicos.filter(x=>x!==t)}
+  else return;
+  saveSub(s);renderMaterias();renderHead();
+  if(a==='top'||a==='sub'){const ins=$$(`[data-s="${s.id}"] input[type=text][data-f=t]`);const last=a==='top'?ins[ins.length-1]:$(`[data-s="${s.id}"] [data-u="${t.subs[t.subs.length-1].id}"] input[type=text]`);if(last){last.focus();last.select()}}});
+
+const GRADE=[
+['Anatomia Humana',5,'Sistema esquelético|Sistema articular|Sistema muscular|Plexos e nervos periféricos|Anatomia palpatória'],
+['Cinesiologia e Biomecânica',5,'Planos e eixos do movimento|Alavancas e torque|Cadeias cinéticas|Análise da marcha|Biomecânica da coluna'],
+['Fisiologia Humana',5,'Fisiologia muscular|Fisiologia cardiovascular|Fisiologia respiratória|Neurofisiologia|Fisiologia do exercício'],
+['Avaliação Fisioterapêutica',5,'Anamnese e exame físico|Goniometria|Testes de força muscular|Testes ortopédicos especiais|Avaliação postural'],
+['Cinesioterapia',5,'Exercícios passivos, ativos e resistidos|Alongamento e flexibilidade|Fortalecimento muscular|Treino proprioceptivo|Prescrição de exercícios'],
+['Fisioterapia Traumato-ortopédica',5,'Fraturas e consolidação|Lesões ligamentares e meniscais|Disfunções da coluna|Reabilitação pós-operatória|Ombro e joelho'],
+['Fisioterapia Neurofuncional',4,'AVE|Lesão medular|Doença de Parkinson|Paralisia cerebral|Escalas de avaliação neurológica'],
+['Fisioterapia Cardiorrespiratória',4,'Ausculta pulmonar|Técnicas de higiene brônquica|Ventilação mecânica básica|Reabilitação cardíaca|Oxigenoterapia'],
+['Recursos Terapêuticos (Eletrotermofototerapia)',4,'TENS e FES|Ultrassom terapêutico|Termoterapia e crioterapia|Laserterapia|Parâmetros e contraindicações'],
+['Neuroanatomia',4,'Medula espinal|Tronco encefálico|Cerebelo e núcleos da base|Vias motoras e sensitivas'],
+['Patologia Geral',3,'Inflamação e reparo tecidual|Processos degenerativos|Distúrbios circulatórios'],
+['Histologia e Bioquímica',3,'Tecido muscular|Tecido conjuntivo e cartilagem|Metabolismo energético'],
+['Saúde Coletiva',3,'SUS e níveis de atenção|Fisioterapia na atenção básica|Epidemiologia básica'],
+['Farmacologia',2,'Anti-inflamatórios e analgésicos|Relaxantes musculares|Interações com a reabilitação'],
+['Ética e Deontologia',2,'Código de ética do COFFITO|Responsabilidade profissional'],
+['Metodologia Científica',2,'Leitura de artigos|Normas ABNT|Prática baseada em evidências']];
+$('#seed').addEventListener('click',()=>{let n=0;for(const[nome,p,ts]of GRADE){if(S.subs.some(s=>s.nome.toLowerCase()===nome.toLowerCase()))continue;novaMat(nome,p,ts.split('|').map((t,i)=>({id:uid(),t,peso:i<2?3:2,done:false,subs:[]})));n++}
+  renderMaterias();renderHead();toast(n?`${n} matérias sugeridas adicionadas. Ajuste pesos e tópicos à vontade.`:'A grade sugerida já está cadastrada.')});
+
+/* ---------- importar ---------- */
+const istat=m=>{$('#istat').textContent=m};
+function classify(L){const out=[];let haveTop=false;
+  for(const x of L){let t=String(x.t||'').replace(/\s+/g,' ').trim();if(t.length<3)continue;let lvl=x.lvl;
+    const mSub=t.match(/^(\d+\.\d+(?:\.\d+)*)\.?\s+(.+)/),mTop=t.match(/^(\d{1,2})\s*[.)\-–]\s+(.+)/),mRom=t.match(/^([IVX]{1,5})\s*[.)\-–]\s+(.+)/),mBul=t.match(/^[•\-–▪●○◦*·]\s*(.+)/),mLet=t.match(/^[a-z]\)\s+(.+)/i),mUni=t.match(/^(unidade|módulo|modulo|capítulo|capitulo|aula|tema|eixo)\s+[\dIVX]+/i);
+    if(/^(refer[eê]ncias|bibliografia|objetivos?|metodologia de ensino|avalia[cç][aã]o da disciplina|carga hor[aá]ria|ementa:?)$/i.test(t))continue;
+    if(lvl==null){if(mSub){lvl=1;t=mSub[2]}else if(mUni)lvl=0;else if(mTop||mRom){lvl=0;t=(mTop||mRom)[2]}else if(mBul||mLet){lvl=1;t=(mBul||mLet)[1]}else if(x.big)lvl=0;else continue}
+    else{if(mSub)t=mSub[2];else if(mTop)t=mTop[2];else if(mBul)t=mBul[1]}
+    if(t.length>150||/^\d+$/.test(t))continue;
+    t=t.replace(/[.;:,]+$/,'').trim();if(!t)continue;
+    if(lvl===1&&!haveTop)lvl=0;if(lvl===0)haveTop=true;
+    out.push((lvl?'  - ':'')+t)}
+  return out.join('\n')}
+function fromHtml(html){const doc=new DOMParser().parseFromString(html,'text/html');const L=[];
+  const hs=[...new Set([...doc.querySelectorAll('h1,h2,h3,h4')].map(h=>h.tagName))].sort();
+  const walk=(el,depth)=>{for(const c of el.children){const tg=c.tagName;
+    if(/^H[1-4]$/.test(tg))L.push({t:c.textContent,lvl:tg===hs[0]?0:1});
+    else if(tg==='UL'||tg==='OL'){for(const li of c.children){const own=[...li.childNodes].filter(n=>!(n.nodeType===1&&/^(UL|OL)$/.test(n.tagName))).map(n=>n.textContent).join('');L.push({t:own,lvl:hs.length?1:(depth?1:0)});for(const n of li.children)if(/^(UL|OL)$/.test(n.tagName))walk({children:[n]},depth+1)}}
+    else if(tg==='P'){const st=c.querySelector('strong');L.push({t:c.textContent,big:!!st&&st.textContent.trim()===c.textContent.trim()&&c.textContent.length<90})}
+    else if(tg==='TABLE')c.querySelectorAll('td').forEach(td=>td.querySelectorAll('p').length?td.querySelectorAll('p').forEach(p=>L.push({t:p.textContent})):L.push({t:td.textContent}))}};
+  walk(doc.body,0);raw=L.map(x=>x.t).join('\n');return classify(L)}
+async function fromPdf(buf){await load(LIB.pdf);await load(LIB.pdfw);const lib=window.pdfjsLib;lib.GlobalWorkerOptions.workerSrc=LIB.pdfw;
+  const pdf=await lib.getDocument({data:buf}).promise;const n=Math.min(pdf.numPages,120),lines=[];
+  for(let p=1;p<=n;p++){istat(`Lendo página ${p} de ${n}…`);const tc=await(await pdf.getPage(p)).getTextContent();let cur=null;
+    for(const it of tc.items){if(!it.str||!it.str.trim()){if(it.hasEOL)cur=null;continue}const y=Math.round(it.transform[5]),x=it.transform[4],sz=Math.round(Math.hypot(it.transform[2],it.transform[3]));
+      if(cur&&Math.abs(cur.y-y)<=2){cur.t+=(x>cur.xe+1&&!cur.t.endsWith(' ')&&!it.str.startsWith(' ')?' ':'')+it.str;cur.sz=Math.max(cur.sz,sz);cur.xe=x+it.width}
+      else{cur={y,t:it.str,sz,xe:x+it.width};lines.push(cur)}
+      if(it.hasEOL)cur=null}}
+  if(!lines.length)throw'Esse PDF parece ser imagem escaneada, sem texto selecionável. Tente a versão em DOCX ou um PDF com texto.';
+  const sz={};lines.forEach(l=>sz[l.sz]=(sz[l.sz]||0)+l.t.length);const body=+Object.keys(sz).sort((a,b)=>sz[b]-sz[a])[0];
+  raw=lines.map(l=>l.t).join('\n');
+  return classify(lines.map(l=>({t:l.t,big:l.sz>=body*1.18&&l.t.length<90})))}
+async function lerArquivo(f){const ext=f.name.split('.').pop().toLowerCase();
+  if(ext==='doc')throw'Arquivo .doc antigo: abra no Word ou Google Docs e salve como .docx.';
+  const buf=await f.arrayBuffer();
+  if(ext==='docx'){istat('Lendo o DOCX…');await load(LIB.mam);const r=await window.mammoth.convertToHtml({arrayBuffer:buf});return fromHtml(r.value)}
+  if(ext==='pdf')return fromPdf(buf);
+  const txt=new TextDecoder().decode(buf);raw=txt;return classify(txt.split(/\r?\n/).map(t=>({t})))}
+async function receber(f){if(!f)return;istat(`Abrindo ${f.name}…`);
+  try{const o=await lerArquivo(f);const nome=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ');
+    if(!o.trim()){istat('Não encontrei tópicos com numeração ou títulos. Use “Organizar com IA” ou escreva os tópicos no campo.');$('#out').value=raw.slice(0,6000)}
+    else{const n=o.split('\n').length;$('#out').value=($('#out').value.trim()?$('#out').value.trim()+'\n':'')+o;istat(`${f.name}: ${n} linhas de tópicos encontradas. Revise, ajuste os pesos e importe.`)}
+    if($('#dest').value==='__novo'&&!$('#novoNome').value)$('#novoNome').value=nome}
+  catch(e){istat(typeof e==='string'?e:'Não consegui ler esse arquivo. Tente outro formato.')}}
+$('#file').addEventListener('change',e=>{receber(e.target.files[0]);e.target.value=''});
+const dr=$('#drop');['dragenter','dragover'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>dr.addEventListener(ev,e=>{e.preventDefault();dr.classList.remove('over')}));
+dr.addEventListener('drop',e=>receber(e.dataTransfer.files[0]));
+$('#dest').addEventListener('change',()=>{$('#novoBox').hidden=$('#dest').value!=='__novo'});
+$('#limpar').addEventListener('click',()=>{$('#out').value='';raw='';istat('')});
+function parseOutline(txt){const res=[];let cur=null,top=null;
+  for(const r of txt.split('\n')){if(!r.trim())continue;const w=(r.match(/\[(\d)\]\s*$/)||[])[1];const line=r.replace(/\[(\d)\]\s*$/,'');
+    if(/^\s*#/.test(line)){cur={nome:line.replace(/^\s*#+\s*/,'').trim(),peso:w?clamp(+w,1,5):3,topicos:[]};res.push(cur);top=null;continue}
+    const isSub=/^\s+\S/.test(line)||/^\s*[-•*]\s/.test(line);const t=line.replace(/^\s*[-•*]\s*/,'').trim();if(!t)continue;
+    if(!cur){cur={nome:null,peso:null,topicos:[]};res.push(cur)}
+    const p=w?clamp(+w,1,3):2;
+    if(isSub&&top)top.subs.push({id:uid(),t,peso:p,done:false});else{top={id:uid(),t,peso:p,done:false,subs:[]};cur.topicos.push(top)}}
+  return res}
+$('#imp').addEventListener('click',()=>{const gs=parseOutline($('#out').value);if(!gs.length)return istat('Nada para importar: o campo está vazio.');
+  let nt=0;const tocadas=new Set();
+  for(const g of gs){if(!g.topicos.length&&!g.nome)continue;let s;
+    if(g.nome){s=S.subs.find(x=>x.nome.toLowerCase()===g.nome.toLowerCase());if(!s)s=novaMat(g.nome,g.peso)}
+    else{const d=$('#dest').value;if(d==='__novo'){const n=$('#novoNome').value.trim();if(!n)return istat('Dê um nome para a nova matéria ou escolha uma existente.');s=S.subs.find(x=>x.nome.toLowerCase()===n.toLowerCase())||novaMat(n,+$('#novoPeso').value)}else s=S.subs.find(x=>x.id===d)}
+    if(!s)continue;s.topicos.push(...g.topicos);nt+=g.topicos.length;tocadas.add(s);openS.add(s.id)}
+  tocadas.forEach(s=>put('m_'+s.id,s));
+  $('#out').value='';raw='';istat(`${nt} tópicos importados em ${tocadas.size} matéria(s). Gere ou reorganize o plano em Rotina.`);renderDest();renderHead();toast('Importado!')});
+let sample=null;
+cap('sample').then(s=>{sample=s;if(s)$('#ia').hidden=false});
+$('#ia').addEventListener('click',async()=>{const txt=(raw||$('#out').value).trim();if(!txt)return istat('Envie um arquivo ou cole o conteúdo no campo primeiro.');
+  const b=$('#ia');b.disabled=true;b.textContent='Organizando…';istat('A IA está separando matérias, tópicos e pesos…');
+  const prompt=`Você organiza conteúdos de Fisioterapia para um cronograma de estudos de uma estudante de graduação. Abaixo está o texto extraído de um arquivo (ementa, plano de ensino, cronograma ou apostila).
+Tarefa: identifique as matérias (disciplinas), os tópicos e os subtópicos de estudo. Ignore bibliografia, objetivos, carga horária, critérios de avaliação, nomes de professores, datas e parágrafos de texto corrido.
+Pesos: peso da matéria de 1 a 5 (5 = essencial para prática clínica e provas, como anatomia, cinesiologia, fisiologia, avaliação, cinesioterapia e ortopedia; 1 = complementar). Peso de cada tópico e subtópico de 1 a 3 (3 = base para o resto ou muito cobrado; 1 = leitura rápida).
+Matérias já cadastradas (use exatamente o mesmo nome se o conteúdo for de uma delas): ${S.subs.map(s=>s.nome).join('; ')||'nenhuma'}.
+Se o texto for de uma única disciplina, retorne uma única matéria. Títulos curtos (até 80 caracteres), em português.
+Responda somente com JSON neste formato: {"materias":[{"nome":"...","peso":5,"topicos":[{"titulo":"...","peso":2,"subtopicos":[{"titulo":"...","peso":3}]}]}]}
+
+TEXTO:
+${txt.slice(0,24000)}`;
+  try{const r=await sample.json(prompt,{modelTier:'default'});const ms=(r&&r.materias)||[];if(!ms.length)throw 0;
+    const lim=s=>String(s||'').replace(/[\[\]#\n]/g,' ').trim().slice(0,100);
+    $('#out').value=ms.map(m=>`# ${lim(m.nome)} [${clamp(m.peso,1,5)}]\n`+(m.topicos||[]).map(t=>`${lim(t.titulo)} [${clamp(t.peso,1,3)}]\n`+(t.subtopicos||[]).map(u=>`  - ${lim(u.titulo)} [${clamp(u.peso,1,3)}]`).join('\n')).join('\n').replace(/\n+/g,'\n')).join('\n\n');
+    istat(`IA organizou ${ms.length} matéria(s). Revise e clique em Importar.`)}
+  catch(e){istat(e&&e.code==='rate_limited'?'Limite de uso atingido. Tente de novo daqui a pouco.':e&&e.code==='not_granted'?'Permissão para usar a IA não concedida.':'A IA não conseguiu organizar esse texto. Ajuste manualmente.');if(e&&e.code==='not_granted')b.hidden=true}
+  b.disabled=false;b.textContent='Organizar e dar pesos com IA'});
+
+/* ---------- rotina ---------- */
+$('#pers').addEventListener('change',e=>{const el=e.target,card=el.closest('[data-m]');if(!card)return;const p=S.cfg.per[card.dataset.m];
+  if(el.dataset.p){if(el.value)p[el.dataset.p]=el.value;if(p.fim<p.ini){p.fim=p.ini}}else if(el.dataset.dia!==undefined)p.dias[+el.dataset.dia]=el.value.trim();saveCfg();renderHead()});
+$('#pers').addEventListener('click',e=>{const a=e.target.closest('[data-ativar]'),g=e.target.closest('[data-gerar]');
+  if(a){S.cfg.modo=a.dataset.ativar;saveCfg();render()}
+  if(g){if(!S.subs.length)return toast('Cadastre matérias primeiro.');gerar(g.dataset.gerar);renderRotina();renderHead()}});
+$('#cSes').addEventListener('change',e=>{S.cfg.sessao=clamp(e.target.value,15,180);saveCfg()});
+$('#cPau').addEventListener('change',e=>{S.cfg.pausa=Math.max(0,Math.min(60,+e.target.value||0));saveCfg()});
+$('#cRev').addEventListener('change',e=>{S.cfg.rev=e.target.checked;saveCfg()});
+const bk=()=>JSON.stringify({app:'taynavaiestudar',v:1,cfg:S.cfg,subs:S.subs,plans:S.plans});
+async function baixar(filename,data){const dl=await cap('downloads');if(!dl){try{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}catch(e){toast('Download indisponível nesta visualização.')}return}try{await dl.save({filename,data})}catch(e){toast('Download cancelado.')}}
+$('#bkDl').addEventListener('click',()=>baixar('taynavaiestudar-backup-'+today()+'.json',new Blob([bk()],{type:'application/json'})));
+$('#bkCp').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(bk());toast('Backup copiado.')}catch(e){$('#restore').value=bk();toast('Não deu para copiar: o backup está no campo abaixo.')}});
+$('#bkRs').addEventListener('click',()=>{try{const o=JSON.parse($('#restore').value);if(!o||!Array.isArray(o.subs))throw 0;
+  const old=S.subs.map(s=>s.id);S.cfg=fixCfg(o.cfg||{});S.subs=o.subs;S.plans={ferias:o.plans?.ferias||null,integral:o.plans?.integral||null};
+  old.filter(id=>!S.subs.some(s=>s.id===id)).forEach(id=>put('m_'+id,null));saveAll();$('#restore').value='';render();toast('Backup restaurado.')}catch(e){toast('Texto de backup inválido.')}});
+
+async function pdfPlano(){const m=S.cfg.modo,P=S.plans[m];if(!P||!P.itens.length)return toast('Gere o plano primeiro.');
+  toast('Montando o PDF…');try{await load(LIB.jspdf)}catch(e){return toast(e)}
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),M=idx(),p=S.cfg.per[m];let y=18,cur='';
+  const fix=s=>String(s).replace(/›/g,'>').replace(/–/g,'-');
+  doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('taynavaiestudar',14,y);y+=7;
+  doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text(`Plano de estudos de Fisioterapia - ${MODO[m]} - ${curta(p.ini)} a ${curta(p.fim)} - ${Math.round(progAll()*100)}% concluído`,14,y);y+=6;
+  for(const x of P.itens.filter(i=>i.d>=today())){
+    if(x.d!==cur){if(y>270){doc.addPage();y=18}cur=x.d;y+=4;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(fix(longa(x.d)),14,y);y+=6;doc.setFont('helvetica','normal');doc.setFontSize(10)}
+    const s=S.subs.find(z=>z.id===x.m);
+    const t=x.k==='r'?'Revisão: '+(x.ls||[]).map(k=>{const l=M[k.split(':')[0]];return l?l.s.nome+' - '+l.label:'?'}).join('; '):(s?s.nome:'?')+' - '+(M[x.l]?.label||'')+(s?`  (peso ${s.peso})`:'');
+    const ln=doc.splitTextToSize(fix(t),150);if(y+ln.length*4.6>285){doc.addPage();y=18}
+    doc.text(x.x?'[x]':'[  ]',14,y);doc.text(`${x.h}-${x.f}`,23,y);doc.text(ln,46,y);y+=ln.length*4.6+1.6}
+  baixar(`taynavaiestudar-${m}-${today()}.pdf`,doc.output('blob'))}
+$('#btnPdf1').addEventListener('click',pdfPlano);$('#btnPdf2').addEventListener('click',pdfPlano);
+
+/* ---------- início ---------- */
+addEventListener('hashchange',route);
+loadLocal();route();setSync('salvo neste navegador');
+(async()=>{try{const[u,d]=await Promise.all([cap('user'),cap('db')]);if(!u||!d)return;
+  const id=await u.id();if(!id)return;base='data/users/'+id;
+  const to=setTimeout(()=>setSync('nuvem demorando · salvo neste navegador'),10000);
+  const snap=await d.collection(base).get();clearTimeout(to);db=d;
+  if(snap.docs.length){const subs=[];let cfg=null;const pl={ferias:null,integral:null};
+    for(const ds of snap.docs){const v={...ds.data()};const k=v._k||ds.id;delete v._k;if(k==='cfg')cfg=v;else if(k.startsWith('m_'))subs.push(v);else if(k==='plan_ferias')pl.ferias=v;else if(k==='plan_integral')pl.integral=v}
+    if(cfg)S.cfg=fixCfg(cfg);S.subs=subs;S.plans=pl;lsSet('cfg',S.cfg);saveIds();subs.forEach(s=>lsSet('m_'+s.id,s));lsSet('plan_ferias',pl.ferias);lsSet('plan_integral',pl.integral)}
+  else if(!snap.metadata?.fromCache&&(S.subs.length||S.plans.ferias||S.plans.integral))saveAll();
+  setSync('salvo na sua conta');render()}catch(e){setSync('salvo neste navegador')}})();
+}
+</script>
+</body>
+</html>
